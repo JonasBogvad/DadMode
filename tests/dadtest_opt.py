@@ -1541,6 +1541,7 @@ do
   -- the guide's side
   DadMode_SetRole(true); clock=clock+400; DadModeDB.aim="bro"
   DadModeNS.questData.Bro.check={}; DadModeNS.questData.Bro.why=nil
+  local keepSaquData=DadModeNS.questData.Saqu; DadModeNS.questData.Saqu=nil       -- one person on the page, so a row is his
   fire("CHAT_MSG_ADDON","DADMODE","ST:lv=45~dead=0~cl=SHAMAN","PARTY",B)
   fire("CHAT_MSG_ADDON","DADMODE","QS:1","PARTY",B); fire("CHAT_MSG_ADDON","DADMODE","Q:801~30~0~Boar Hunt~-2/8 Boar Tusk","PARTY",B); fire("CHAT_MSG_ADDON","DADMODE","QE","PARTY",B)
   -- type the name of any quest
@@ -1549,7 +1550,7 @@ do
   f=DadMode_FindQuests("tincture"); assert(#f==1 and f[1].id==902, "in the middle of the name too")
   n=#sent; SlashCmdList.DADMODE("why transmuted tin")
   assert(W.view=="missing" and W.filter=="transmuted tin" and W.search.hint.txt=="Search any quest by name...", tostring(W.filter))
-  local T=PG(); assert(T:find('Any quest named "transmuted tin"',1,true) and T:find("[53] Transmuted Tincture  checking...",1,true), T)
+  local T=PG(); assert(T:find('Any quest named "transmuted tin"|r|cff9aa0a6  how it stands for Bro|r',1,true) and T:find("[53] Transmuted Tincture  checking...",1,true), T)
   assert(sentBody(n,"QC:902"), "his addon is asked whether he has done it")
   fire("CHAT_MSG_ADDON","DADMODE","QD:902=0","WHISPER",B)
   local r,sp=ROW("Transmuted Tincture"); assert(sp.chips[1].text=="not done" and sp.button.text=="Why?" and sp.sub:find("starts at: Elder Bramblesnap, Azshara",1,true), sp.sub)
@@ -1602,6 +1603,7 @@ do
   QuestieLoader=nil; DadMode_OpenWhy("Bro",902); assert(PG():find("This needs the Questie addon on this computer",1,true)); DadMode_CloseWhy()
   W.ApplySearch(""); W.SetView("overview")
   QuestieLoader,C_Map.GetAreaInfo,GetFactionInfoByID=saveQL,saveArea,saveFac; DadModeDB.aim=nil
+  DadModeNS.questData.Saqu=keepSaquData
 end
 print("OPTIONS_TESTS_PASSED")
 ''')

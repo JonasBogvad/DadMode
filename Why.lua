@@ -441,7 +441,8 @@ function DadMode_FoundQuestBlocks(name, d, words, lines)
     if #found == 0 then return end
     local want = {}
     lines[#lines + 1] = " "
-    lines[#lines + 1] = "|cffffd100Any quest named \"" .. words .. "\"|r" .. ((total > #found) and (ns.GREY .. "  the first " .. #found .. " of " .. total .. "|r") or "")
+    lines[#lines + 1] = "|cffffd100Any quest named \"" .. words .. "\"|r" .. ns.GREY .. "  how it stands for " .. name
+        .. ((total > #found) and (", the first " .. #found .. " of " .. total) or "") .. "|r"
     for _, e in ipairs(found) do
         lines[#lines + 1] = QuestRow(name, d, e.id, want, true)
     end
