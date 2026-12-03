@@ -46,6 +46,15 @@ SlashCmdList["DADMODE"] = function(msg)
         end
     elseif msg:sub(1, 7) == "forget " then
         DadMode_Forget(msg:sub(8))
+    elseif msg:sub(1, 4) == "why " then
+        -- /dadmode why transmuted tincture: straight to the search for that quest
+        ns.OpenQuests()
+        if ns.questWin then
+            ns.questWin.why = false
+            ns.questWin.SetView("missing")
+            if ns.questWin.search then ns.questWin.search:SetText(msg:sub(5)) end
+            ns.questWin.ApplySearch(msg:sub(5))
+        end
     elseif msg == "tracker" then
         DadMode_ToggleTracker()
     elseif msg == "minimap" then

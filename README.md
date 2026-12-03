@@ -9,7 +9,7 @@ Version 1.25.0. Game interface 16001 (WoW Forever 1.60).
 
 ## Install
 
-1. Unzip. You get a folder called `DadMode`. Inside are `DadMode.toc`, 27 `.lua` files, `Arrow.tga`, `Logo.tga` and `README.md`.
+1. Unzip. You get a folder called `DadMode`. Inside are `DadMode.toc`, 28 `.lua` files, `Arrow.tga`, `Logo.tga` and `README.md`.
    - **Downloaded from GitHub with Code, Download ZIP?** Then the folder is called `DadMode-main`. Rename it to `DadMode`, or the game will not load it. The zip under Releases has the right name already.
    - **Downloaded from GitHub with Code, Download ZIP?** Then the folder is called `DadMode-main`. Rename it to `DadMode`, or the game will not load it.
 2. Put the folder in `World of Warcraft\_forever_\Interface\AddOns\`.
@@ -284,6 +284,36 @@ To record an exact spot, a guide stands on the dock and types `/dadmode stop NAM
 
 Limits: the arrow cannot point up, so climbing the tower is text only. An addon cannot see which zeppelin is docked or when it leaves. Which side of the tower is taken from the classic game; if Forever differs, go by the zeppelin master's name.
 
+### Why can he not pick up that quest?
+
+You stand at a quest giver, you get the quest, he does not. Instead of guessing:
+
+1. Open the window, **Missing** tab.
+2. Type the quest's name in the search box. Under **Any quest named ...** it shows the quests with that name and whether he has done them.
+3. Click **Why?** on the quest.
+
+Or type `/dadmode why transmuted tincture`, which does steps 1 and 2. Quests on the Missing and Dungeon tabs that say **not picked up** have the **Why?** button on their row already.
+
+The page answers in this order:
+
+| Part | What it tells |
+|---|---|
+| **Start here** | The one quest he should do next. The addon follows the chain back, quest by quest, to the first one he has not done. With who gives it and where. If he is on that quest already, it says **He is on it: finish this one first** |
+| **What the quest needs** | Level (with his level, green or red), a profession and skill, a reputation |
+| **Quests that come first** | Every quest in front of this one, each marked **done**, **in his log** or **not done**. **Why?** on one of them goes a step further back |
+| **Only one of these can be taken** | When he did a quest that shuts this one out |
+| **What his own game says** | His addon asks his own Questie whether he can take the quest, and sends the answer, for example **Unavailable: Reputation too low**. This is the only part that knows his reputation and his professions |
+
+If nothing is found it says so: **Questie knows of nothing that stops him**. That happens with quests that are new in this game and that Questie has no chain for.
+
+What it needs:
+
+- **Questie on your computer**, for what a quest needs and the chain.
+- **Questie on his computer too** for the line from his own game. Without it the rest still works.
+- He needs DadMode 1.36 or newer for that line. Which quests he has done works from 1.16.
+
+**Back to the list** leaves the page.
+
 ### Doing a quest or a dungeon together
 
 For "we are doing this right now" there is a small list on the guide's screen, like the game's own quest tracker, but with **his** progress:
@@ -363,7 +393,7 @@ The window has six tabs:
 |---|---|
 | **Overview** | A grid of small boxes with his status, how many quests he has and how many are ready to hand in, and how many of your quests he is missing |
 | **Quests** | His quest list, one row for each quest, with search |
-| **Missing** | Your quests that are not in his log: not picked up, or already done. With search |
+| **Missing** | Your quests that are not in his log: not picked up, or already done. Search any quest in the game by name, and **Why?** tells why he can not pick one up |
 | **Dungeon** | Every quest for one dungeon, and where he stands on each. See below |
 | **Gear** | What is in his bags against what he wears, his total stats, what he wears, and his potions, food and bandages |
 | **Talents** | His talent trees, drawn like his own talent window. See below |
@@ -477,6 +507,7 @@ The version is shown in the top right corner of the **Who do you want to find?**
 | `/dadmode travel` | List the zeppelin platforms this computer knows, and the route to the current marker |
 | `/dadmode waypoint` | Send dad a waypoint: your map pin if you have one, otherwise where you stand |
 | `/dadmode quests` | Open the "How is <name> doing" window |
+| `/dadmode why QUEST NAME` | Guides: look a quest up by name, to see why he can not pick it up |
 | `/dadmode tracker` | Guides: show the small quest list or put it away, same as the Quest list button |
 | `/dadmode forget NAME` | Guides: stop asking this person how he is doing when he is not in your party |
 | `/dadmode debug` | Print the names the game reports and what the last incoming call looked like. For troubleshooting |
@@ -539,6 +570,7 @@ A guide outside his party can ask too, but only one he has already said yes to. 
   | `Private.lua` | The guide's safety net for whispers |
   | `Remote.lua` | Guiding somebody who is not in the party, by whisper |
   | `Talents.lua` | His talents: reading them, sending them, pointing at one |
+  | `Why.lua` | "Why can he not pick up that quest?": the chain from Questie, what he has done, and what his own game says |
   | `Tracker.lua` | The small quest list that follows his progress, and telling the guides when a quest changes |
 
 - **How the files share things.** The game gives every file of an addon the same table (`local ADDON, ns = ...`). A function or table that other files need stays a normal `local` in its own file and is copied into the table at the bottom of that file ("used by other files"). Other files read it as `ns.<name>`. Anything that changes while playing (saved settings `ns.db`, the windows, a few counters) lives in the table only, so every file sees the same value. Some features also offer global functions named `DadMode_<Name>`.

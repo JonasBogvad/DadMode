@@ -392,6 +392,13 @@ local function RenderQuests()
             DadMode_TalentBlocks(name, d, lines, now)
             lines[#lines + 1] = " "
 
+        elseif view == "missing" and ns.questWin.why then
+            -- the page about one quest: why can he not pick it up?
+            if ns.questWin.why.name == name then
+                DadMode_WhyBlocks(name, d, ns.questWin.why.id, lines)
+                lines[#lines + 1] = " "
+            end
+
         elseif view == "missing" then
             -- quests I am on that he is not: did he never pick them up, or is he already done?
             local shown = {}
@@ -417,7 +424,20 @@ local function RenderQuests()
                     elseif state == false then chip = { text = "not picked up", kind = "bad" }
                     elseif waited > 4 then chip = { text = "unknown, " .. name .. " needs DadMode 1.16 or newer", kind = "dim" }
                     else chip = { text = "checking...", kind = "dim" } end
-                    lines[#lines + 1] = QuestRow(q, { chip })
+                    local row = QuestRow(q, { chip })
+                    if state == false and DadMode_OpenWhy then
+                        row.button = { text = "Why?", kind = "action", onClick = function() DadMode_OpenWhy(name, q.id) end }
+                    end
+                    lines[#lines + 1] = row
+                end
+            end
+            -- and any quest in the game by name, for "why can he not pick up ..."
+            if DadMode_FoundQuestBlocks then
+                if filter and #filter >= 3 then
+                    DadMode_FoundQuestBlocks(name, d, filter, lines)
+                else
+                    lines[#lines + 1] = " "
+                    lines[#lines + 1] = GREY .. "A quest he can not pick up? Type its name in the search box above, then click Why? on it.|r"
                 end
             end
             lines[#lines + 1] = " "
@@ -704,6 +724,7 @@ function DadMode_CreateQuestWindow()
     again.label:SetText("Refresh")
     ns.questWin.texts, ns.questWin.rows, ns.questWin.bars, ns.questWin.grids, ns.questWin.forests = {}, {}, {}, {}, {}
     ns.questWin.usedRows, ns.questWin.usedBars, ns.questWin.usedGrids = 0, 0, 0
+    ns.questWin.why = false          -- { name, id } while the page about one quest is open
     ns.questWin.view = "overview"
     ns.questWin.filter = ""
     ns.questWin.dungeon = false          -- the dungeon picked on the Dungeon tab
@@ -722,8 +743,12 @@ function DadMode_CreateQuestWindow()
             local on = (key == view)
             tab.bg:SetColorTexture(on and 0.42 or 0.15, on and 0.08 or 0.14, on and 0.06 or 0.12, 1)
         end
+        if view ~= "missing" then ns.questWin.why = false end        -- the page about one quest belongs to the Missing tab
         -- the search box belongs to the two quest lists
         local searching = (view == "quests" or view == "missing" or (view == "dungeon" and ns.questWin.dungeon and true or false))
+        if ns.questWin.search and ns.questWin.search.hint then
+            ns.questWin.search.hint:SetText(view == "missing" and "Search any quest by name..." or "Search his quests...")
+        end
         if ns.questWin.search then
             ns.questWin.search:SetShown(searching)
             ns.questWin.wipe:SetShown(searching)

@@ -1500,5 +1500,108 @@ do
   C_Traits,C_ClassTalents,C_Spell=nil,nil,nil
   DadMode_SetRole(true)
 end
+-- ===== why can he not pick up that quest? =====
+do
+  local function since(n) local t={}; for i=n+1,#sent do t[#t+1]=sent[i] end; return t end
+  local function sentBody(n, word) for _,m in ipairs(since(n)) do if m[2]:find(word,1,true) then return m end end end
+  local B="Bro Bearfang-CAMWOW EU5 Realm 4 PvP"
+  local W=DadModeQuests
+  local saveQL,saveArea,saveFac=QuestieLoader,C_Map.GetAreaInfo,GetFactionInfoByID
+  -- a chain like the real one: Missing Blackmaw Scouts -> Running Firewater -> Transmuted Tincture -> Potential Panacea
+  local wq={ [900]={name="Missing Blackmaw Scouts",questLevel=47,requiredLevel=45,nextQuestInChain=901,startedBy={{7001}}},
+             [901]={name="Running Firewater",questLevel=53,requiredLevel=47,preQuestSingle={900},nextQuestInChain=902,startedBy={{7002}}},
+             [902]={name="Transmuted Tincture",questLevel=53,requiredLevel=47,requiredMinRep={576,0},requiredSkill={129,225},startedBy={{7002}}},   -- nothing written on it: only the chain says what comes first
+             [903]={name="Potential Panacea",questLevel=54,preQuestGroup={902,904}},
+             [904]={name="Side Errand",questLevel=50},
+             [905]={name="Either Way",questLevel=40,exclusiveTo={906}}, [906]={name="Or That Way",questLevel=40},
+             [907]={name="Transmutation Basics",questLevel=20} }
+  local npcs={ [7001]={name="Gatekeeper Rageroar",zoneID=16}, [7002]={name="Elder Bramblesnap",zoneID=16} }
+  local verbose="Unavailable: Reputation too low"
+  QuestieLoader={ImportModule=function(self,name)
+    if name=="QuestieDB" then return { QuestPointers={[900]=true,[901]=true,[902]=true,[903]=true,[904]=true,[905]=true,[906]=true,[907]=true},
+        QueryQuestSingle=function(id,f) return wq[id] and wq[id][f] end,
+        QueryNPCSingle=function(id,f) return npcs[id] and npcs[id][f] end, QueryObjectSingle=function() end,
+        IsDoableVerbose=function(id,dbg,text,brief) assert(text==true and brief==true); return verbose, true, 5 end }
+    elseif name=="ZoneDB" then return { GetDungeons=function() return {} end }
+    elseif name=="QuestieJourney" then return {zoneMap={}} end
+  end}
+  C_Map.GetAreaInfo=function(id) return id==16 and "Azshara" or nil end
+  GetFactionInfoByID=function(id) return id==576 and "Timbermaw Hold" or nil end
+
+  -- his side: his own Questie is asked, and the answer goes to the guide alone
+  DadMode_SetRole(false); DadModeDB.guides=DadModeDB.guides or {}; DadModeDB.guides["bro bearfang"]={name="Bro Bearfang",state="yes"}; DadModeDB.perm={}
+  clock=clock+400; local n=#sent; fire("CHAT_MSG_ADDON","DADMODE","WHY:902","PARTY",B)
+  assert(#sent==n+1 and sent[#sent][2]=="WY:902~Unavailable: Reputation too low" and sent[#sent][3]=="WHISPER" and sent[#sent][4]==B, sent[#sent][2])
+  DadModeDB.perm.quests=false; fire("CHAT_MSG_ADDON","DADMODE","WHY:902","PARTY",B); assert(sent[#sent][2]=="WY:902~!", "he does not share his quests"); DadModeDB.perm={}
+  local keepL=QuestieLoader; QuestieLoader=nil; fire("CHAT_MSG_ADDON","DADMODE","WHY:902","PARTY",B); assert(sent[#sent][2]=="WY:902~-", "no Questie on his side"); QuestieLoader=keepL
+  local keepS=DadModeDB.guides["saqu off"]; DadModeDB.guides["saqu off"]={name="Saqu Off",state="no"}
+  n=#sent; fire("CHAT_MSG_ADDON","DADMODE","WHY:902","PARTY","Saqu Off-CAMWOW EU5 Realm 4 PvP"); assert(not sentBody(n,"WY:"), "not for somebody he has said no to")
+  DadModeDB.guides["saqu off"]=keepS
+
+  -- the guide's side
+  DadMode_SetRole(true); clock=clock+400; DadModeDB.aim="bro"
+  DadModeNS.questData.Bro.check={}; DadModeNS.questData.Bro.why=nil
+  fire("CHAT_MSG_ADDON","DADMODE","ST:lv=45~dead=0~cl=SHAMAN","PARTY",B)
+  fire("CHAT_MSG_ADDON","DADMODE","QS:1","PARTY",B); fire("CHAT_MSG_ADDON","DADMODE","Q:801~30~0~Boar Hunt~-2/8 Boar Tusk","PARTY",B); fire("CHAT_MSG_ADDON","DADMODE","QE","PARTY",B)
+  -- type the name of any quest
+  assert(#DadMode_FindQuests("tr")==0, "too short to search")
+  local f=DadMode_FindQuests("transmut"); assert(#f==2 and f[1].name=="Transmutation Basics" and f[2].name=="Transmuted Tincture", "by name")
+  f=DadMode_FindQuests("tincture"); assert(#f==1 and f[1].id==902, "in the middle of the name too")
+  n=#sent; SlashCmdList.DADMODE("why transmuted tin")
+  assert(W.view=="missing" and W.filter=="transmuted tin" and W.search.hint.txt=="Search any quest by name...", tostring(W.filter))
+  local T=PG(); assert(T:find('Any quest named "transmuted tin"',1,true) and T:find("[53] Transmuted Tincture  checking...",1,true), T)
+  assert(sentBody(n,"QC:902"), "his addon is asked whether he has done it")
+  fire("CHAT_MSG_ADDON","DADMODE","QD:902=0","WHISPER",B)
+  local r,sp=ROW("Transmuted Tincture"); assert(sp.chips[1].text=="not done" and sp.button.text=="Why?" and sp.sub:find("starts at: Elder Bramblesnap, Azshara",1,true), sp.sub)
+  -- without a search: a line that says how
+  W.ApplySearch(""); assert(PG():find("A quest he can not pick up? Type its name",1,true)); W.ApplySearch("transmuted tin")
+  -- Why?
+  n=#sent; r=ROW("Transmuted Tincture"); r.btn.onOnClick(r.btn)
+  assert(W.why and W.why.id==902 and W.why.name=="Bro" and sentBody(n,"WHY:902"), "his own game is asked")
+  T=PG(); assert(T:find("Why can Bro not pick up|r Transmuted Tincture",1,true) and T:find("( )Back to the list",1,true), T)
+  assert(T:find("Level: needs 47",1,true) and T:find("he is 45",1,true) and T:find("Profession: needs First Aid 225",1,true) and T:find("Reputation: needs Timbermaw Hold: Neutral or better",1,true), T)
+  -- the quest itself says nothing about what comes first: the chain does
+  assert(T:find("Quests that come first",1,true) and T:find("[53] Running Firewater  checking...",1,true) and sentBody(n,"QC:901"), T)
+  assert(T:find("What his own game says",1,true) and T:find("Asking...",1,true) and not T:find("Start here",1,true), "nothing claimed while it is still checking")
+  -- step by step back along the chain
+  n=#sent; fire("CHAT_MSG_ADDON","DADMODE","QD:901=0","WHISPER",B); assert(sentBody(n,"QC:900"), "and the one before that")
+  fire("CHAT_MSG_ADDON","DADMODE","QD:900=0","WHISPER",B); T=PG()
+  assert(T:find("Start here|r\n[47] Missing Blackmaw Scouts  not done\n    |cff9aa0a6starts at: Gatekeeper Rageroar, Azshara",1,true), T)
+  assert(T:find("[53] Running Firewater  not done  <Why?>",1,true), T)
+  assert(not T:find("knows of nothing",1,true))
+  -- his own game answers
+  fire("CHAT_MSG_ADDON","DADMODE","WY:902~Unavailable: Reputation too low","WHISPER",B)
+  T=PG(); assert(T:find("What his own game says|r\nUnavailable: Reputation too low",1,true), T)
+  fire("CHAT_MSG_ADDON","DADMODE","WY:902~-","WHISPER",B); assert(PG():find("Bro does not have the Questie addon",1,true))
+  -- he picks up the first quest of the chain: now it says to finish that one
+  fire("CHAT_MSG_ADDON","DADMODE","QU:900~47~0~Missing Blackmaw Scouts~-0/1 Scouts found","WHISPER",B); T=PG()
+  assert(T:find("He is on it: finish this one first|r\n[47] Missing Blackmaw Scouts  in his log",1,true), T)
+  -- the chain is done and his level is right: then Questie has nothing, and the page says so
+  fire("CHAT_MSG_ADDON","DADMODE","QX:900","WHISPER",B); fire("CHAT_MSG_ADDON","DADMODE","QD:900=1,901=1","WHISPER",B)
+  fire("CHAT_MSG_ADDON","DADMODE","ST:lv=53~dead=0~cl=SHAMAN","PARTY",B); T=PG()
+  assert(T:find("[53] Running Firewater  done",1,true) and not T:find("Running Firewater  done  <Why?>",1,true) and not T:find("Start here",1,true), T)
+  assert(T:find("Questie knows of nothing that stops him",1,true) and T:find("The quest starts at: Elder Bramblesnap, Azshara",1,true), T)
+  -- his level is too low: that alone is a reason, so no "nothing stops him"
+  fire("CHAT_MSG_ADDON","DADMODE","ST:lv=40~dead=0~cl=SHAMAN","PARTY",B); T=PG(); assert(T:find("he is 40",1,true) and not T:find("knows of nothing",1,true), T)
+  -- he has done it, or has it
+  fire("CHAT_MSG_ADDON","DADMODE","QD:902=1","WHISPER",B); assert(PG():find("He has already done this quest",1,true))
+  -- a quest that needs several: all of them are listed
+  DadModeNS.questData.Bro.check[902]=false; DadMode_OpenWhy("Bro",903); n=#sent
+  fire("CHAT_MSG_ADDON","DADMODE","QD:903=0,904=0","WHISPER",B); T=PG()
+  assert(T:find("Why can Bro not pick up|r Potential Panacea",1,true) and T:find("[53] Transmuted Tincture  not done  <Why?>",1,true) and T:find("[50] Side Errand  not done  <Why?>",1,true), T)
+  assert(T:find("Start here|r\n[53] Transmuted Tincture",1,true), "the chain behind it is done, so this is where he starts: "..T)
+  -- step into one of them from here
+  r=ROW("Side Errand"); r.btn.onOnClick(r.btn); assert(W.why.id==904 and PG():find("Why can Bro not pick up|r Side Errand",1,true))
+  -- only one of two can be taken
+  DadMode_OpenWhy("Bro",905); fire("CHAT_MSG_ADDON","DADMODE","QD:905=0,906=1","WHISPER",B); T=PG()
+  assert(T:find("Only one of these can be taken",1,true) and T:find("[40] Or That Way  done",1,true) and T:find("so the other is closed for him",1,true) and not T:find("knows of nothing",1,true), T)
+  -- back to the list, and another tab forgets the page
+  local p=PILL("Back to the list"); p.onOnClick(p); assert(W.why==false and PG():find("You have, Bro does not",1,true))
+  DadMode_OpenWhy("Bro",902); W.SetView("quests"); assert(W.why==false); W.SetView("missing"); assert(not PG():find("Why can Bro",1,true))
+  -- no Questie on the guide's computer
+  QuestieLoader=nil; DadMode_OpenWhy("Bro",902); assert(PG():find("This needs the Questie addon on this computer",1,true)); DadMode_CloseWhy()
+  W.ApplySearch(""); W.SetView("overview")
+  QuestieLoader,C_Map.GetAreaInfo,GetFactionInfoByID=saveQL,saveArea,saveFac; DadModeDB.aim=nil
+end
 print("OPTIONS_TESTS_PASSED")
 ''')

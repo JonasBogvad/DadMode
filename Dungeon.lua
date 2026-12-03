@@ -89,6 +89,7 @@ DadMode_Dungeons = Dungeons
 
 function DadMode_QuestsOfDungeon(id) return QuestsFor(id) end
 
+
 function DadMode_DungeonQuestIds()
     local id = ns.questWin and ns.questWin.dungeon
     if not id then return {} end
@@ -114,6 +115,13 @@ local function StartsAt(QDB, id)
         if okA and Usable(zoneName, "string") and zoneName ~= "" then return name .. ", " .. zoneName end
     end
     return name
+end
+
+-- Who gives a quest, and in which zone
+function DadMode_StartsAt(id)
+    local QDB = Modules()
+    if not QDB then return nil end
+    return StartsAt(QDB, id)
 end
 
 function DadMode_DungeonLines(name, d, list, has, myQuests, filter, lines, progress)
@@ -224,6 +232,10 @@ function DadMode_DungeonLines(name, d, list, has, myQuests, filter, lines, progr
         else
             chips[#chips + 1] = { text = "checking...", kind = "dim" }
         end
-        lines[#lines + 1] = ns.QuestRow(q, chips, sub)
+        local row = ns.QuestRow(q, chips, sub)
+        if state == false and not his and DadMode_OpenWhy then
+            row.button = { text = "Why?", kind = "action", onClick = function() DadMode_OpenWhy(name, q.id) end }
+        end
+        lines[#lines + 1] = row
     end
 end

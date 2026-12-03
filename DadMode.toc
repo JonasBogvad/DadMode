@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: DadMode
 ## Notes: For a player who keeps losing the party, and the people who guide them. Big arrows to picked party members, calls, a follow button, waypoints with zeppelin steps, and a status window for the guides.
-## Version: 1.35.0
+## Version: 1.36.0
 ## IconTexture: Interface\AddOns\DadMode\Logo
 ## SavedVariables: DadModeDB
 ## X-Curse-Project-ID: 1811123
@@ -34,3 +34,4 @@ Private.lua
 Remote.lua
 Talents.lua
 Tracker.lua
+Why.lua

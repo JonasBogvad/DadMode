@@ -1,5 +1,14 @@
 # DadMode changes
 
+## 1.36.0
+
+- **"Why can he not pick up that quest?"** Type a quest's name on the Missing tab and click **Why?**. The page follows the quest chain back and says which quest he should **start with**, who gives it and where. It also lists what the quest needs: level, profession, reputation, and the quests that come first, each marked done or not done.
+- **What his own game says.** When he has Questie too, his addon asks it whether he can take the quest and sends the answer, for example "Reputation too low".
+- Quests on the Missing and Dungeon tabs that say "not picked up" have a **Why?** button.
+- `/dadmode why QUEST NAME` goes straight there.
+- The search box on the Missing tab now finds any quest in the game, not only the ones you have.
+- He needs 1.36.0 for the line from his own game. The rest works with what he has.
+
 ## 1.35.0
 
 - **Right click a talent to take back what you pointed at.** The pointing goes away on your Talents tab, and his screen says you took it back. Then you can point at another one right away.

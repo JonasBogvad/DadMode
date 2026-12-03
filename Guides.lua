@@ -254,7 +254,7 @@ function DadMode_Gate(text, sender)
         local h3 = text:sub(1, 3)
         if text == "QE" or h3 == "QS:" or h3 == "ST:" or h3 == "QD:" or h3 == "BG:" or h3 == "GR:" or h3 == "GL:"
             or h3 == "SS:" or h3 == "CN:" or text:sub(1, 2) == "Q:" or text:sub(1, 4) == "BGS:"
-            or h3 == "QU:" or h3 == "QX:" or h3 == "TT:" or h3 == "TL:" or h3 == "TE:" then
+            or h3 == "QU:" or h3 == "QX:" or h3 == "TT:" or h3 == "TL:" or h3 == "TE:" or h3 == "WY:" then
             return true
         end
     end
@@ -271,7 +271,7 @@ function DadMode_Gate(text, sender)
         -- requests for his data. Letters after "QREQ:" : a = asked by the addon itself, not by a
         -- click; p = answer on the party channel, because whispers did not arrive.
         qflags = text:match("^QREQ:(%a+)$")
-        if text == "QREQ" or qflags or text == "SREQ" or text == "SREQ:p" or h3 == "QC:" or text == "TREQ" then what = "data"
+        if text == "QREQ" or qflags or text == "SREQ" or text == "SREQ:p" or h3 == "QC:" or text == "TREQ" or text:sub(1, 4) == "WHY:" then what = "data"
         else return false end
     end
     if not m then return true end
